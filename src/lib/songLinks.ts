@@ -11,8 +11,8 @@ function spotifyWebUrl(uri?: string): string | null {
   return match ? `https://open.spotify.com/track/${match[1]}` : null
 }
 
-function wikipediaSearch(query: string): string {
-  return `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(query)}`
+function wikipediaSearch(query: string, language: 'da' | 'en'): string {
+  return `https://${language}.wikipedia.org/w/index.php?search=${encodeURIComponent(query)}`
 }
 
 /**
@@ -34,7 +34,10 @@ export function songLinks(card: PlacedCard): SongLink[] {
 
   links.push({
     label: card.traditional ? 'Læs om salmen' : 'Læs om sangen',
-    href: wikipediaSearch(card.traditional ? card.title : `${card.title} ${card.artist}`),
+    href: wikipediaSearch(
+      card.traditional ? card.title : `${card.title} ${card.artist}`,
+      card.danish ? 'da' : 'en',
+    ),
   })
 
   return links

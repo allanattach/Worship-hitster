@@ -1,14 +1,23 @@
 import { SONGS } from '../data/songs'
-import type { GameState, PlacedCard, Player, ResolvedBid, Song } from '../types'
+import type { GameState, Genre, PlacedCard, Player, ResolvedBid, Song } from '../types'
 
 export const TARGET_CARDS = 10
 export const START_TOKENS = 2
 /** minYear value meaning "no limit". */
 export const ALL_YEARS = 0
 
-/** The songs a game would be played with, given the oldest year allowed. */
-export function availableSongs(minYear: number): Song[] {
-  return minYear > ALL_YEARS ? SONGS.filter((song) => song.year >= minYear) : SONGS
+/** The songs a game would be played with, given the oldest year and the categories
+ * allowed. An empty category list means all of them. */
+export function availableSongs(minYear: number, genres: Genre[] = []): Song[] {
+  return SONGS.filter(
+    (song) => song.year >= minYear && (genres.length === 0 || genres.includes(song.genre)),
+  )
+}
+
+/** Songs needed to be sure the game can finish. Everyone can sit one card short
+ * of winning at once, and the deck must still hold a card to draw after that. */
+export function requiredSongs(playerCount: number): number {
+  return playerCount * (TARGET_CARDS - 1) + 1
 }
 
 export function shuffle<T>(input: T[]): T[] {
@@ -28,7 +37,11 @@ function makePlayerId(name: string, index: number) {
   return `${index}-${name.trim().toLowerCase().replace(/\s+/g, '-')}-${Date.now().toString(36)}`
 }
 
-export function createInitialGameState(playerNames: string[], minYear: number = ALL_YEARS): GameState {
+export function createInitialGameState(
+  playerNames: string[],
+  minYear: number = ALL_YEARS,
+  genres: Genre[] = [],
+): GameState {
   const players: Player[] = playerNames.map((name, index) => ({
     id: makePlayerId(name, index),
     name: name.trim(),
@@ -36,7 +49,7 @@ export function createInitialGameState(playerNames: string[], minYear: number = 
     tokens: START_TOKENS,
   }))
 
-  const deck = shuffle(availableSongs(minYear))
+  const deck = shuffle(availableSongs(minYear, genres))
   // Give each player one free starter card to seed their timeline.
   const startCards: PlacedCard[] = []
   for (let i = 0; i < players.length; i++) {
@@ -61,6 +74,7 @@ export function createInitialGameState(playerNames: string[], minYear: number = 
     winnerId: null,
     targetCards: TARGET_CARDS,
     minYear,
+    genres,
     pendingPlacement: null,
     bids: [],
     activeBidderId: null,

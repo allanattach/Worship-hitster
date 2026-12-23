@@ -1,14 +1,6 @@
+import { GENRE_LABELS } from '../lib/genres'
 import { songLinks } from '../lib/songLinks'
 import type { PlacedCard } from '../types'
-
-const GENRE_LABELS: Record<string, string> = {
-  hymn: 'Salme',
-  gospel: 'Gospel',
-  ccm: 'CCM',
-  worship: 'Lovsang',
-  rock: 'Rock',
-  pop: 'Pop',
-}
 
 interface CardDetailsProps {
   card: PlacedCard
@@ -31,7 +23,7 @@ export function CardDetails({ card, onClose }: CardDetailsProps) {
         </span>
         <span className="card-details-artist">
           {card.artist}
-          <span className="card-details-genre">{GENRE_LABELS[card.genre] ?? card.genre}</span>
+          <span className="card-details-genre">{GENRE_LABELS[card.genre]}</span>
         </span>
         <div className="song-links">
           {songLinks(card).map((link) => (

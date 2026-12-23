@@ -2,7 +2,7 @@ import type { Song } from '../types'
 
 /**
  * Curated pool of Christian songs across eras and genres: hymns, gospel,
- * CCM, modern worship, Christian rock and pop.
+ * CCM, modern worship, Christian rock and pop, and Christmas songs.
  *
  * The year follows Hitster's own rule: the year the song was first released or
  * performed in public *in its original form*. So it is never the year of the
@@ -16,7 +16,6 @@ import type { Song } from '../types'
  */
 export const SONGS: Song[] = [
   // ---------- Hymns and traditional (year = the original text) ----------
-  { id: 'of-the-fathers-love', title: "Of the Father's Love Begotten", artist: 'Aurelius Prudentius', year: 405, genre: 'hymn', traditional: true },
   { id: 'be-thou-my-vision', title: 'Be Thou My Vision', artist: 'Irsk hymne, ca. 8. årh.', year: 750, genre: 'hymn', traditional: true },
   { id: 'all-creatures', title: 'All Creatures of Our God and King', artist: 'Francis of Assisi', year: 1225, genre: 'hymn', traditional: true },
   { id: 'o-sacred-head', title: 'O Sacred Head, Now Wounded', artist: 'Arnulf af Leuven', year: 1250, genre: 'hymn', traditional: true },
@@ -24,14 +23,9 @@ export const SONGS: Song[] = [
   { id: 'now-thank-we-all', title: 'Now Thank We All Our God', artist: 'Martin Rinkart', year: 1636, genre: 'hymn', traditional: true },
   { id: 'praise-to-the-lord', title: 'Praise to the Lord, the Almighty', artist: 'Joachim Neander', year: 1680, genre: 'hymn', traditional: true },
   { id: 'when-i-survey', title: 'When I Survey the Wondrous Cross', artist: 'Isaac Watts', year: 1707, genre: 'hymn', traditional: true },
-  { id: 'o-come-o-come-emmanuel', title: 'O Come, O Come, Emmanuel', artist: 'Latinsk hymne', year: 1710, genre: 'hymn', traditional: true },
-  { id: 'joy-to-the-world', title: 'Joy to the World', artist: 'Isaac Watts', year: 1719, genre: 'hymn', traditional: true },
   { id: 'and-can-it-be', title: 'And Can It Be That I Should Gain', artist: 'Charles Wesley', year: 1738, genre: 'hymn', traditional: true },
   { id: 'o-for-a-thousand-tongues', title: 'O for a Thousand Tongues to Sing', artist: 'Charles Wesley', year: 1739, genre: 'hymn', traditional: true },
-  { id: 'hark-the-herald', title: 'Hark! The Herald Angels Sing', artist: 'Charles Wesley', year: 1739, genre: 'hymn', traditional: true },
   { id: 'christ-the-lord-is-risen', title: 'Christ the Lord Is Risen Today', artist: 'Charles Wesley', year: 1739, genre: 'hymn', traditional: true },
-  { id: 'o-come-all-ye-faithful', title: 'O Come, All Ye Faithful', artist: 'John Francis Wade', year: 1743, genre: 'hymn', traditional: true },
-  { id: 'come-thou-long-expected', title: 'Come, Thou Long Expected Jesus', artist: 'Charles Wesley', year: 1744, genre: 'hymn', traditional: true },
   { id: 'guide-me-o-thou-great-jehovah', title: 'Guide Me, O Thou Great Jehovah', artist: 'William Williams', year: 1745, genre: 'hymn', traditional: true },
   { id: 'be-still-my-soul', title: 'Be Still, My Soul', artist: 'Katharina von Schlegel', year: 1752, genre: 'hymn', traditional: true },
   { id: 'come-thou-fount', title: 'Come Thou Fount of Every Blessing', artist: 'Robert Robinson', year: 1758, genre: 'hymn', traditional: true },
@@ -285,6 +279,66 @@ export const SONGS: Song[] = [
   { id: 'fear-is-not-my-future', title: 'Fear Is Not My Future', artist: 'Maverick City Music', year: 2022, genre: 'worship' },
   { id: 'praise', title: 'Praise', artist: 'Elevation Worship', year: 2023, genre: 'worship' },
   { id: 'i-believe', title: 'I Believe', artist: 'Phil Wickham', year: 2023, genre: 'worship' },
+
+  // ---------- Christmas (carols, hymns and newer songs) ----------
+  { id: 'of-the-fathers-love', title: "Of the Father's Love Begotten", artist: 'Aurelius Prudentius', year: 405, genre: 'christmas', traditional: true },
+  { id: 'in-dulci-jubilo', title: 'In Dulci Jubilo', artist: 'Heinrich Seuse', year: 1328, genre: 'christmas', traditional: true },
+  { id: 'fra-himlen-hoejt', title: 'Fra Himlen højt kom budskab her', artist: 'Martin Luther', year: 1535, genre: 'christmas', traditional: true, danish: true },
+  { id: 'lo-how-a-rose', title: "Lo, How a Rose E'er Blooming", artist: 'Tysk julesalme', year: 1599, genre: 'christmas', traditional: true },
+  { id: 'while-shepherds-watched', title: 'While Shepherds Watched Their Flocks', artist: 'Nahum Tate', year: 1700, genre: 'christmas', traditional: true },
+  { id: 'o-come-o-come-emmanuel', title: 'O Come, O Come, Emmanuel', artist: 'Latinsk hymne', year: 1710, genre: 'christmas', traditional: true },
+  { id: 'joy-to-the-world', title: 'Joy to the World', artist: 'Isaac Watts', year: 1719, genre: 'christmas', traditional: true },
+  { id: 'den-yndigste-rose', title: 'Den yndigste rose er funden', artist: 'H.A. Brorson', year: 1732, genre: 'christmas', traditional: true, danish: true },
+  { id: 'mit-hjerte-altid-vanker', title: 'Mit hjerte altid vanker', artist: 'H.A. Brorson', year: 1732, genre: 'christmas', traditional: true, danish: true },
+  { id: 'her-kommer-jesus', title: 'Her kommer, Jesus, dine små', artist: 'H.A. Brorson', year: 1732, genre: 'christmas', traditional: true, danish: true },
+  { id: 'hark-the-herald', title: 'Hark! The Herald Angels Sing', artist: 'Charles Wesley', year: 1739, genre: 'christmas', traditional: true },
+  { id: 'o-come-all-ye-faithful', title: 'O Come, All Ye Faithful', artist: 'John Francis Wade', year: 1743, genre: 'christmas', traditional: true },
+  { id: 'come-thou-long-expected', title: 'Come, Thou Long Expected Jesus', artist: 'Charles Wesley', year: 1744, genre: 'christmas', traditional: true },
+  { id: 'dejlig-er-den-himmel-blaa', title: 'Dejlig er den himmel blå', artist: 'N.F.S. Grundtvig', year: 1811, genre: 'christmas', traditional: true, danish: true },
+  { id: 'angels-from-the-realms', title: 'Angels from the Realms of Glory', artist: 'James Montgomery', year: 1816, genre: 'christmas', traditional: true },
+  { id: 'silent-night', title: 'Silent Night', artist: 'Joseph Mohr & Franz Xaver Gruber', year: 1818, genre: 'christmas', traditional: true },
+  { id: 'the-first-noel', title: 'The First Noel', artist: 'Engelsk julesang', year: 1823, genre: 'christmas', traditional: true },
+  { id: 'julen-har-bragt', title: 'Julen har bragt velsignet bud', artist: 'B.S. Ingemann', year: 1839, genre: 'christmas', traditional: true, danish: true },
+  { id: 'o-holy-night', title: 'O Holy Night', artist: 'Adolphe Adam', year: 1847, genre: 'christmas', traditional: true },
+  { id: 'once-in-royal-davids-city', title: "Once in Royal David's City", artist: 'Cecil Frances Alexander', year: 1848, genre: 'christmas', traditional: true },
+  { id: 'midnight-clear', title: 'It Came Upon the Midnight Clear', artist: 'Edmund Sears', year: 1849, genre: 'christmas', traditional: true },
+  { id: 'dejlig-er-jorden', title: 'Dejlig er jorden', artist: 'B.S. Ingemann', year: 1850, genre: 'christmas', traditional: true, danish: true },
+  { id: 'good-king-wenceslas', title: 'Good King Wenceslas', artist: 'John Mason Neale', year: 1853, genre: 'christmas', traditional: true },
+  { id: 'kimer-i-klokker', title: 'Kimer, I klokker', artist: 'N.F.S. Grundtvig', year: 1856, genre: 'christmas', traditional: true, danish: true },
+  { id: 'jeg-er-saa-glad', title: 'Jeg er så glad hver julekveld', artist: 'Marie Wexelsen', year: 1859, genre: 'christmas', traditional: true },
+  { id: 'o-little-town', title: 'O Little Town of Bethlehem', artist: 'Phillips Brooks', year: 1868, genre: 'christmas', traditional: true },
+  { id: 'in-the-bleak-midwinter', title: 'In the Bleak Midwinter', artist: 'Christina Rossetti', year: 1872, genre: 'christmas', traditional: true },
+  { id: 'away-in-a-manger', title: 'Away in a Manger', artist: 'Amerikansk julesang', year: 1882, genre: 'christmas', traditional: true },
+  { id: 'nu-taendes-tusind-julelys', title: 'Nu tændes tusind julelys', artist: 'Emmy Köhler', year: 1898, genre: 'christmas', traditional: true, danish: true },
+  { id: 'sweet-little-jesus-boy', title: 'Sweet Little Jesus Boy', artist: 'Robert MacGimsey', year: 1934, genre: 'christmas', traditional: true },
+  { id: 'little-drummer-boy', title: 'The Little Drummer Boy', artist: 'Katherine K. Davis', year: 1941, genre: 'christmas', traditional: true },
+  { id: 'marys-boy-child', title: "Mary's Boy Child", artist: 'Harry Belafonte', year: 1956, genre: 'christmas' },
+  { id: 'do-you-hear-what-i-hear', title: 'Do You Hear What I Hear?', artist: 'Harry Simeone Chorale', year: 1962, genre: 'christmas' },
+  { id: 'tennessee-christmas', title: 'Tennessee Christmas', artist: 'Amy Grant', year: 1983, genre: 'christmas' },
+  { id: 'emmanuel-amy-grant', title: 'Emmanuel', artist: 'Amy Grant', year: 1983, genre: 'christmas' },
+  { id: 'all-is-well', title: 'All Is Well', artist: 'Michael W. Smith', year: 1989, genre: 'christmas' },
+  { id: 'mary-did-you-know', title: 'Mary, Did You Know?', artist: 'Michael English', year: 1991, genre: 'christmas' },
+  { id: 'breath-of-heaven', title: "Breath of Heaven (Mary's Song)", artist: 'Amy Grant', year: 1992, genre: 'christmas' },
+  { id: 'this-baby', title: 'This Baby', artist: 'Steven Curtis Chapman', year: 1995, genre: 'christmas' },
+  { id: 'now-behold-the-lamb', title: 'Now Behold the Lamb', artist: 'Kirk Franklin', year: 1995, genre: 'christmas' },
+  { id: 'who-would-imagine-a-king', title: 'Who Would Imagine a King', artist: 'Whitney Houston', year: 1996, genre: 'christmas' },
+  { id: 'a-cradle-prayer', title: 'A Cradle Prayer', artist: 'Rebecca St. James', year: 1997, genre: 'christmas' },
+  { id: 'christmastime', title: 'Christmastime', artist: 'Michael W. Smith', year: 1998, genre: 'christmas' },
+  { id: 'the-christmas-shoes', title: 'The Christmas Shoes', artist: 'NewSong', year: 2000, genre: 'christmas' },
+  { id: 'labor-of-love', title: 'Labor of Love', artist: 'Andrew Peterson', year: 2004, genre: 'christmas' },
+  { id: 'matthews-begats', title: "Matthew's Begats", artist: 'Andrew Peterson', year: 2004, genre: 'christmas' },
+  { id: 'joy-has-dawned', title: 'Joy Has Dawned', artist: 'Keith & Kristyn Getty', year: 2004, genre: 'christmas' },
+  { id: 'josephs-lullaby', title: "Joseph's Lullaby", artist: 'MercyMe', year: 2005, genre: 'christmas' },
+  { id: 'all-i-really-want-for-christmas', title: 'All I Really Want for Christmas', artist: 'Steven Curtis Chapman', year: 2005, genre: 'christmas' },
+  { id: 'hallowed-manger-ground', title: 'Emmanuel (Hallowed Manger Ground)', artist: 'Chris Tomlin', year: 2009, genre: 'christmas' },
+  { id: 'winter-snow', title: 'Winter Snow', artist: 'Chris Tomlin', year: 2009, genre: 'christmas' },
+  { id: 'the-heart-of-christmas', title: 'The Heart of Christmas', artist: 'Matthew West', year: 2011, genre: 'christmas' },
+  { id: 'a-hallelujah-christmas', title: 'A Hallelujah Christmas', artist: 'Cloverton', year: 2012, genre: 'christmas' },
+  { id: 'noel-tomlin', title: 'Noel', artist: 'Chris Tomlin', year: 2015, genre: 'christmas' },
+  { id: 'he-shall-reign-forevermore', title: 'He Shall Reign Forevermore', artist: 'Chris Tomlin', year: 2015, genre: 'christmas' },
+  { id: 'seasons', title: 'Seasons', artist: 'Hillsong Worship', year: 2017, genre: 'christmas' },
+  { id: 'prince-of-heaven', title: 'Prince of Heaven', artist: 'Hillsong Worship', year: 2017, genre: 'christmas' },
+  { id: 'somewhere-in-your-silent-night', title: 'Somewhere in Your Silent Night', artist: 'Casting Crowns', year: 2017, genre: 'christmas' },
 ]
 
 export function getSongById(id: string): Song | undefined {

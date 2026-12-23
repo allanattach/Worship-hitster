@@ -1,13 +1,5 @@
+import { GENRE_LABELS } from '../lib/genres'
 import type { PlacedCard } from '../types'
-
-const GENRE_LABELS: Record<string, string> = {
-  hymn: 'Salme',
-  gospel: 'Gospel',
-  ccm: 'CCM',
-  worship: 'Lovsang',
-  rock: 'Rock',
-  pop: 'Pop',
-}
 
 interface CardTileProps {
   card: PlacedCard
@@ -47,7 +39,7 @@ export function CardTile({ card, justPlaced, compact, onSelect, selected }: Card
         {!compact && (
           <>
             <span className="card-tile-artist">{card.artist}</span>
-            <span className="card-tile-genre">{GENRE_LABELS[card.genre] ?? card.genre}</span>
+            <span className="card-tile-genre">{GENRE_LABELS[card.genre]}</span>
           </>
         )}
       </div>

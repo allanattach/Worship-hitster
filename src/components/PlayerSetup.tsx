@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from 'react'
-import { ALL_YEARS, availableSongs } from '../lib/gameLogic'
-import { loadMinYear } from '../lib/storage'
+import { ALL_YEARS, availableSongs, requiredSongs } from '../lib/gameLogic'
+import { GENRE_OPTIONS, toggleGenre } from '../lib/genres'
+import { loadGenres, loadMinYear } from '../lib/storage'
+import type { Genre } from '../types'
 
 interface PlayerSetupProps {
-  onStart: (names: string[], minYear: number) => void
+  onStart: (names: string[], minYear: number, genres: Genre[]) => void
   standings: { name: string; wins: number }[]
   onResetStandings: () => void
   children?: ReactNode
@@ -11,12 +13,11 @@ interface PlayerSetupProps {
 
 const MIN_PLAYERS = 2
 const YEAR_PRESETS = [ALL_YEARS, 1950, 1970, 1990, 2000, 2010]
-/** Below this the same songs would come round too often to be fun. */
-const MIN_SONGS = 12
 
 export function PlayerSetup({ onStart, standings, onResetStandings, children }: PlayerSetupProps) {
   const [names, setNames] = useState<string[]>(['', ''])
   const [minYear, setMinYear] = useState<number>(() => loadMinYear())
+  const [genres, setGenres] = useState<Genre[]>(() => loadGenres())
 
   function updateName(index: number, value: string) {
     setNames((prev) => prev.map((n, i) => (i === index ? value : n)))
@@ -34,8 +35,9 @@ export function PlayerSetup({ onStart, standings, onResetStandings, children }: 
   const validNames = trimmed.filter(Boolean)
   const lowerSet = new Set(validNames.map((n) => n.toLowerCase()))
   const hasDuplicates = lowerSet.size !== validNames.length
-  const songCount = availableSongs(minYear).length
-  const tooFewSongs = songCount < MIN_SONGS
+  const songCount = availableSongs(minYear, genres).length
+  const songsNeeded = requiredSongs(names.length)
+  const tooFewSongs = songCount < songsNeeded
   const canStart =
     validNames.length >= MIN_PLAYERS && !hasDuplicates && validNames.length === names.length && !tooFewSongs
 
@@ -79,6 +81,30 @@ export function PlayerSetup({ onStart, standings, onResetStandings, children }: 
 
         {hasDuplicates && <p className="setup-warning">To spillere har samme navn – navnene skal være unikke.</p>}
 
+        <h2 className="setup-section-heading">Kategorier</h2>
+        <p className="setup-note">Spil med det hele, eller vælg en eller flere kategorier.</p>
+        <div className="year-presets" role="group" aria-label="Kategorier">
+          <button
+            type="button"
+            className={`year-chip ${genres.length === 0 ? 'year-chip--active' : ''}`}
+            aria-pressed={genres.length === 0}
+            onClick={() => setGenres([])}
+          >
+            Alle kategorier
+          </button>
+          {GENRE_OPTIONS.map(({ genre, label }) => (
+            <button
+              type="button"
+              key={genre}
+              className={`year-chip ${genres.includes(genre) ? 'year-chip--active' : ''}`}
+              aria-pressed={genres.includes(genre)}
+              onClick={() => setGenres((prev) => toggleGenre(prev, genre))}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         <h2 className="setup-section-heading">Ældste årgang</h2>
         <p className="setup-note">
           Vælg hvor gamle sange der må være med. Salmer og gamle klassikere kan slås fra, hvis I helst vil spille om
@@ -115,7 +141,7 @@ export function PlayerSetup({ onStart, standings, onResetStandings, children }: 
         </label>
         <p className={tooFewSongs ? 'setup-warning' : 'setup-note'}>
           {songCount} sange med
-          {tooFewSongs ? ` – vælg et tidligere årstal, der skal være mindst ${MIN_SONGS}.` : ''}
+          {tooFewSongs ? ` – I er ${names.length} spillere, så der skal være mindst ${songsNeeded}. Vælg flere kategorier eller et tidligere årstal.` : ''}
         </p>
 
         {standings.length > 0 && (
@@ -140,7 +166,7 @@ export function PlayerSetup({ onStart, standings, onResetStandings, children }: 
 
         {children}
 
-        <button type="button" className="btn btn-primary start-btn" disabled={!canStart} onClick={() => onStart(validNames, minYear)}>
+        <button type="button" className="btn btn-primary start-btn" disabled={!canStart} onClick={() => onStart(validNames, minYear, genres)}>
           Start spil
         </button>
       </div>

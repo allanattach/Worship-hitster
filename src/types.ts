@@ -1,4 +1,4 @@
-export type Genre = 'hymn' | 'gospel' | 'ccm' | 'worship' | 'rock' | 'pop'
+export type Genre = 'hymn' | 'gospel' | 'ccm' | 'worship' | 'rock' | 'pop' | 'christmas'
 
 export interface Song {
   id: string
@@ -9,6 +9,8 @@ export interface Song {
   /** Credited to an author rather than a recording artist, so Spotify has to be
    * searched by title alone. True for hymns and older gospel standards. */
   traditional?: boolean
+  /** The title is Danish, so the "read more" link goes to Danish Wikipedia. */
+  danish?: boolean
 }
 
 export interface PlacedCard extends Song {
@@ -86,6 +88,8 @@ export interface GameState {
   targetCards: number
   /** Oldest year allowed in the deck. 0 means no limit. */
   minYear: number
+  /** Categories allowed in the deck. Empty means all of them. */
+  genres: Genre[]
   /** Where the player in turn put the card, kept face down until the reveal. */
   pendingPlacement: number | null
   /** Blind bids taken so far this round. */

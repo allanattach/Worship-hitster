@@ -15,7 +15,7 @@ export function RulesModal({ onClose }: RulesModalProps) {
         <div className="modal-body">
           <p>
             Worship Hitster spilles ligesom det klassiske musikgætte-spil, men med kristne sange – salmer,
-            gospel, lovsang, CCM, pop og rock.
+            gospel, lovsang, CCM, pop, rock og julesange.
           </p>
           <ol>
             <li>Hver spiller starter med ét kort på sit bræt.</li>
@@ -63,6 +63,10 @@ export function RulesModal({ onClose }: RulesModalProps) {
             samme måde er &quot;How Great Thou Art&quot; dateret til Bobergs svenske &quot;O store Gud&quot; fra
             1885. De ældste årstal er forskningsskøn og ikke eksakte år – det gør ingen forskel i spillet, da der
             ikke ligger andre kort tæt på dem.
+          </p>
+          <p>
+            Når spillet startes, kan I også vælge <strong>kategorier</strong> – fx kun julesange, eller salmer og
+            gospel sammen. Julesalmerne ligger under Jul og ikke under Salmer.
           </p>
           <p>
             Vil I helst spille om nyere musik, kan I sætte en <strong>ældste årgang</strong> når spillet startes –

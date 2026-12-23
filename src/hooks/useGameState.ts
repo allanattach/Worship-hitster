@@ -20,10 +20,11 @@ import {
   recordResult,
   removeResult,
   saveGameState,
+  saveGenres,
   saveMinYear,
   winsByName,
 } from '../lib/storage'
-import type { GameState } from '../types'
+import type { GameState, Genre } from '../types'
 
 /** How many steps back undo can reach. Deep enough for a misclick and the turn
  * or two after it, without holding the whole game in memory. */
@@ -43,6 +44,7 @@ const SETUP_STATE: GameState = {
   winnerId: null,
   targetCards: 10,
   minYear: 0,
+  genres: [],
   pendingPlacement: null,
   bids: [],
   activeBidderId: null,
@@ -106,9 +108,10 @@ export function useGameState() {
     })
   }, [])
 
-  const startGame = useCallback((playerNames: string[], minYear: number) => {
+  const startGame = useCallback((playerNames: string[], minYear: number, genres: Genre[]) => {
     saveMinYear(minYear)
-    setTracked({ present: createInitialGameState(playerNames, minYear), past: [] })
+    saveGenres(genres)
+    setTracked({ present: createInitialGameState(playerNames, minYear, genres), past: [] })
   }, [])
 
   const resetGame = useCallback(() => {
@@ -116,12 +119,13 @@ export function useGameState() {
     setTracked({ present: SETUP_STATE, past: [] })
   }, [])
 
-  /** Straight into another game with the same players and the same year range. */
+  /** Straight into another game with the same players, year range and categories. */
   const rematch = useCallback(() => {
     setTracked(({ present }) => ({
       present: createInitialGameState(
         present.players.map((p) => p.name),
         present.minYear,
+        present.genres,
       ),
       past: [],
     }))

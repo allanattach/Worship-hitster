@@ -87,9 +87,10 @@ originaltekst) og ikke 1912 (engelsk gendigtning).
 src/
   types.ts                 Alle domænetyper. Start her.
   config.ts                Spotify Client ID (se §6)
-  data/songs.ts            257 sange, 405–2023. Årstalsreglen står i filens toptekst.
+  data/songs.ts            309 sange, 405–2023. Årstalsreglen står i filens toptekst.
   lib/
     gameLogic.ts           Rene funktioner: deck, placering, bud, afsløring, brikker
+    genres.ts              Kategoriernes navne og rækkefølge, valg/fravalg
     storage.ts             localStorage + migrering af gamle gemte spil
     spotifyAuth.ts         PKCE-login og token-fornyelse
     spotifyApi.ts          Søgning (med fallback-kæde) og afspilning
@@ -100,7 +101,7 @@ src/
     useSpotifyPlayer.ts    Web Playback SDK
     useTheme / useFullscreen / useElementWidth / useViewportSize
   components/
-    PlayerSetup            Spillere, ældste årgang, sejrstavle
+    PlayerSetup            Spillere, kategorier, ældste årgang, sejrstavle
     GameScreen             Orkestrering; ejer valg af kort og zoom
     Timeline               Brættet. Al layoutmatematik ligger her.
     CardTile / CardDetails Kort og udfoldning
@@ -198,7 +199,7 @@ Blokerede API-kald, dokumenteret så de ikke prøves igen:
 - **Telefon i portræt scroller lodret** med mange kort. 10 læsbare kort kan ikke
   være på 390 px. Tablet i landskab og portræt scroller ikke.
 - **Fortryd gælder kun den igangværende session.** Historikken gemmes ikke, da 25
-  snapshots af en bunke på 257 sange ville fylde unødigt i localStorage.
+  snapshots af en bunke på 309 sange ville fylde unødigt i localStorage.
 - **Brik-tildeling er tillidsbaseret.** Appen kan ikke høre om nogen sagde titlen
   rigtigt.
 - **Ingen tests i repoet.** Al verifikation er sket med ad hoc Playwright-scripts
@@ -247,6 +248,7 @@ spille sig derhen.
 | `wh_game_state_v1` | Hele spiltilstanden (migreres ved indlæsning) |
 | `wh_results_v1` | Vundne spil, én post pr. spil-id |
 | `wh_min_year_v1` | Valgt ældste årgang |
+| `wh_genres_v1` | Valgte kategorier (tom liste = alle) |
 | `wh_theme_v1` | Lyst/mørkt tema |
 | `wh_spotify_tokens_v1` | Access/refresh token |
 | `wh_spotify_client_id_v1` | Kun hvis brugeren indtastede sit eget |

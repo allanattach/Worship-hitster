@@ -1,5 +1,6 @@
 import { START_TOKENS } from './gameLogic'
-import type { GameResult, GameState, SpotifyTokens, Theme } from '../types'
+import { GENRE_OPTIONS } from './genres'
+import type { GameResult, GameState, Genre, SpotifyTokens, Theme } from '../types'
 
 const KEYS = {
   game: 'wh_game_state_v1',
@@ -9,6 +10,7 @@ const KEYS = {
   pkceVerifier: 'wh_spotify_pkce_verifier_v1',
   trackCache: 'wh_spotify_track_cache_v1',
   minYear: 'wh_min_year_v1',
+  genres: 'wh_genres_v1',
   results: 'wh_results_v1',
 } as const
 
@@ -39,6 +41,7 @@ export function loadGameState(): GameState | null {
     ...saved,
     gameId: saved.gameId ?? `legacy-${saved.players?.[0]?.id ?? 'game'}`,
     minYear: saved.minYear ?? 0,
+    genres: saved.genres ?? [],
     pendingPlacement: saved.pendingPlacement ?? null,
     bids: saved.bids ?? [],
     activeBidderId: saved.activeBidderId ?? null,
@@ -57,6 +60,17 @@ export function loadMinYear(): number {
 
 export function saveMinYear(minYear: number) {
   write(KEYS.minYear, minYear)
+}
+
+/** The chosen categories, remembered like the year. Empty means all. */
+export function loadGenres(): Genre[] {
+  const raw = read<Genre[]>(KEYS.genres)
+  if (!Array.isArray(raw)) return []
+  return GENRE_OPTIONS.map((option) => option.genre).filter((genre) => raw.includes(genre))
+}
+
+export function saveGenres(genres: Genre[]) {
+  write(KEYS.genres, genres)
 }
 
 /**
