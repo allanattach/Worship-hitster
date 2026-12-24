@@ -1,4 +1,5 @@
 import { SONGS } from '../data/songs'
+import { inGenres } from './genres'
 import type { GameState, Genre, PlacedCard, Player, ResolvedBid, Song, YearMode } from '../types'
 
 /** What a Spotify lookup can add to the drawn card. */
@@ -17,9 +18,7 @@ export const ALL_YEARS = 0
 /** The songs a game would be played with, given the oldest year and the categories
  * allowed. An empty category list means all of them. */
 export function availableSongs(minYear: number, genres: Genre[] = []): Song[] {
-  return SONGS.filter(
-    (song) => song.year >= minYear && (genres.length === 0 || genres.includes(song.genre)),
-  )
+  return SONGS.filter((song) => song.year >= minYear && inGenres(song, genres))
 }
 
 /** Songs needed to be sure the game can finish. Everyone can sit one card short

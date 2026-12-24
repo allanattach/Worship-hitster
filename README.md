@@ -1,7 +1,8 @@
 # Worship Hitster
 
 En standalone webapp der simulerer Hitster med kristne sange – salmer, gospel,
-CCM, lovsang, pop, rock og julesange i stedet for de klassiske Hitster-numre.
+CCM, lovsang, pop, rock og julesange. Kategorierne Hits og Julehits er kendte
+hitlistesange, som ikke nødvendigvis er kristne.
 
 **Spil den her: <https://allanattach.github.io/Worship-hitster/>**
 
@@ -16,7 +17,7 @@ kortet, forkert gæt kasserer det. Første spiller med 10 kort i korrekt
 ## Funktioner
 
 - Vilkårligt antal spillere (tilføj/fjern på opsætningsskærmen)
-- Kategorivælger på opsætningsskærmen – spil med det hele, eller fx kun julesange eller julehits
+- Kategorivælger på opsætningsskærmen – spil med det hele, eller fx kun julesange, hits eller julehits
 - Valg mellem at gætte sangens oprindelige årstal eller årstallet for den
   indspilning der spilles (hentes fra Spotify)
 - Tydelig visning af hvis tur det er, med mulighed for at bladre frem/tilbage

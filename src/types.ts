@@ -1,4 +1,4 @@
-export type Genre = 'hymn' | 'gospel' | 'ccm' | 'worship' | 'rock' | 'pop' | 'christmas' | 'christmas-hits'
+export type Genre = 'hymn' | 'gospel' | 'ccm' | 'worship' | 'rock' | 'pop' | 'hits' | 'christmas' | 'christmas-hits'
 
 export interface Song {
   id: string
@@ -9,6 +9,8 @@ export interface Song {
   /** Credited to an author rather than a recording artist, so Spotify has to be
    * searched by title alone. True for hymns and older gospel standards. */
   traditional?: boolean
+  /** Has been on a main national singles chart, so it is also in `hits`. */
+  charted?: boolean
   /** The title is Danish, so the "read more" link goes to Danish Wikipedia. */
   danish?: boolean
 }

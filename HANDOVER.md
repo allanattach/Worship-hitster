@@ -94,7 +94,7 @@ originaltekst) og ikke 1912 (engelsk gendigtning).
 src/
   types.ts                 Alle domænetyper. Start her.
   config.ts                Spotify Client ID (se §6)
-  data/songs.ts            347 sange, 405–2025. Årstalsreglen står i filens toptekst.
+  data/songs.ts            526 sange, 405–2025. Årstalsreglen står i filens toptekst.
   lib/
     gameLogic.ts           Rene funktioner: deck, placering, bud, afsløring, brikker
     genres.ts              Kategoriernes navne og rækkefølge, valg/fravalg
@@ -207,7 +207,7 @@ Blokerede API-kald, dokumenteret så de ikke prøves igen:
 - **Telefon i portræt scroller lodret** med mange kort. 10 læsbare kort kan ikke
   være på 390 px. Tablet i landskab og portræt scroller ikke.
 - **Fortryd gælder kun den igangværende session.** Historikken gemmes ikke, da 25
-  snapshots af en bunke på 347 sange ville fylde unødigt i localStorage.
+  snapshots af en bunke på 526 sange ville fylde unødigt i localStorage.
 - **Brik-tildeling er tillidsbaseret.** Appen kan ikke høre om nogen sagde titlen
   rigtigt.
 - **Ingen tests i repoet.** Al verifikation er sket med ad hoc Playwright-scripts
