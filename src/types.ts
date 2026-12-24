@@ -13,7 +13,17 @@ export interface Song {
   danish?: boolean
 }
 
+/** What players guess: when the song first appeared, or when the recording
+ * they hear was released. */
+export type YearMode = 'original' | 'recording'
+
+/** `year` is always the year the card is placed and judged by. */
 export interface PlacedCard extends Song {
+  /** Set once `year` has been replaced by the recording's year, and then holds
+   * the song's own year. */
+  originalYear?: number
+  /** Who performs the recording, when playing by recording year. */
+  recordingArtist?: string
   spotifyUri?: string
   /** Album cover from Spotify, looked up when the card is drawn. Stored on the
    * card so it survives a reload along with the rest of the game state. */
@@ -90,6 +100,7 @@ export interface GameState {
   minYear: number
   /** Categories allowed in the deck. Empty means all of them. */
   genres: Genre[]
+  yearMode: YearMode
   /** Where the player in turn put the card, kept face down until the reveal. */
   pendingPlacement: number | null
   /** Blind bids taken so far this round. */

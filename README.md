@@ -17,6 +17,8 @@ kortet, forkert gæt kasserer det. Første spiller med 10 kort i korrekt
 
 - Vilkårligt antal spillere (tilføj/fjern på opsætningsskærmen)
 - Kategorivælger på opsætningsskærmen – spil med det hele, eller fx kun julesange
+- Valg mellem at gætte sangens oprindelige årstal eller årstallet for den
+  indspilning der spilles (hentes fra Spotify)
 - Tydelig visning af hvis tur det er, med mulighed for at bladre frem/tilbage
   og se andre spilleres brætter uden at skifte tur
 - Spillets tilstand gemmes automatisk i `localStorage`, så et spil kan

@@ -6,12 +6,12 @@ import {
   cancelBid,
   commitBid,
   commitPlacement,
-  createInitialGameState,
   drawNextCard,
   redrawCard,
   revealRound,
   setViewingPlayer,
   startBid,
+  type TrackMeta,
 } from '../lib/gameLogic'
 import {
   clearGameState,
@@ -22,9 +22,10 @@ import {
   saveGameState,
   saveGenres,
   saveMinYear,
+  saveYearMode,
   winsByName,
 } from '../lib/storage'
-import type { GameState, Genre } from '../types'
+import type { GameState, Genre, YearMode } from '../types'
 
 /** How many steps back undo can reach. Deep enough for a misclick and the turn
  * or two after it, without holding the whole game in memory. */
@@ -45,6 +46,7 @@ const SETUP_STATE: GameState = {
   targetCards: 10,
   minYear: 0,
   genres: [],
+  yearMode: 'original',
   pendingPlacement: null,
   bids: [],
   activeBidderId: null,
@@ -108,27 +110,20 @@ export function useGameState() {
     })
   }, [])
 
-  const startGame = useCallback((playerNames: string[], minYear: number, genres: Genre[]) => {
+  const rememberSettings = useCallback((minYear: number, genres: Genre[], yearMode: YearMode) => {
     saveMinYear(minYear)
     saveGenres(genres)
-    setTracked({ present: createInitialGameState(playerNames, minYear, genres), past: [] })
+    saveYearMode(yearMode)
+  }, [])
+
+  /** Begins a game that has already been dealt. */
+  const startGame = useCallback((game: GameState) => {
+    setTracked({ present: game, past: [] })
   }, [])
 
   const resetGame = useCallback(() => {
     clearGameState()
     setTracked({ present: SETUP_STATE, past: [] })
-  }, [])
-
-  /** Straight into another game with the same players, year range and categories. */
-  const rematch = useCallback(() => {
-    setTracked(({ present }) => ({
-      present: createInitialGameState(
-        present.players.map((p) => p.name),
-        present.minYear,
-        present.genres,
-      ),
-      past: [],
-    }))
   }, [])
 
   const resetStandings = useCallback(() => {
@@ -148,7 +143,7 @@ export function useGameState() {
 
   // Cover art arrives from Spotify, not from a player, so it is not a move.
   const attachMeta = useCallback(
-    (songId: string, meta: { uri?: string; albumImageUrl?: string }) => {
+    (songId: string, meta: TrackMeta) => {
       amend((s) => attachTrackMeta(s, songId, meta))
     },
     [amend],
@@ -161,6 +156,7 @@ export function useGameState() {
     state,
     canUndo: tracked.past.length > 0,
     undo,
+    rememberSettings,
     startGame,
     draw,
     redraw,
@@ -174,7 +170,6 @@ export function useGameState() {
     bidPlace,
     viewPlayer,
     resetGame,
-    rematch,
     standings,
     resetStandings,
   }

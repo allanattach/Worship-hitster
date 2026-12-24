@@ -1,5 +1,6 @@
+import { recordingNote } from '../lib/recordingNote'
 import { songLinks } from '../lib/songLinks'
-import type { GamePhase, PlacedCard, Player, RoundResult } from '../types'
+import type { GamePhase, PlacedCard, Player, RoundResult, YearMode } from '../types'
 
 interface MysteryCardProps {
   phase: GamePhase
@@ -18,6 +19,10 @@ interface MysteryCardProps {
   playbackError: string | null
   /** True once we know this track cannot be played, so the redraw is offered up front. */
   unplayable: boolean
+  yearMode: YearMode
+  /** False while the recording's year is still being fetched. */
+  yearKnown: boolean
+  onConnectSpotify: () => void
   onDraw: () => void
   onTogglePlay: () => void
   onRedraw: () => void
@@ -42,6 +47,9 @@ export function MysteryCard({
   isPaused,
   playbackError,
   unplayable,
+  yearMode,
+  yearKnown,
+  onConnectSpotify,
   onDraw,
   onTogglePlay,
   onRedraw,
@@ -69,6 +77,12 @@ export function MysteryCard({
     </div>
   )
 
+  const connectButton = (
+    <button type="button" className="btn btn-secondary btn-small" onClick={onConnectSpotify}>
+      Forbind til Spotify
+    </button>
+  )
+
   if (phase === 'playing') {
     return (
       <div className="mystery-card">
@@ -76,10 +90,19 @@ export function MysteryCard({
           <span className="vinyl" aria-hidden="true" />
         </div>
         <div className="mystery-body">
-          <button type="button" className="btn btn-primary btn-lg" onClick={onDraw}>
+          <button type="button" className="btn btn-primary btn-lg" onClick={onDraw} disabled={yearMode === 'recording' && !spotifyConnected}>
             Afspil sang
           </button>
-          {!spotifyConnected && <p className="mystery-hint">Forbind til Spotify for at høre sangene under spillet.</p>}
+          {!spotifyConnected && (
+            <>
+              <p className="mystery-hint">
+                {yearMode === 'recording'
+                  ? 'Forbind til Spotify – årstallene for indspilningerne hentes derfra.'
+                  : 'Forbind til Spotify for at høre sangene under spillet.'}
+              </p>
+              {connectButton}
+            </>
+          )}
         </div>
       </div>
     )
@@ -91,8 +114,17 @@ export function MysteryCard({
         {faceDown}
         <div className="mystery-body">
           <p className="mystery-hint">
-            Placér sangen på {currentPlayerName}s tidslinje – tryk på et af <strong>+</strong>-felterne, hvor du tror
-            den hører til.
+            {yearKnown || playbackError ? (
+              <>
+                Placér sangen på {currentPlayerName}s tidslinje efter, hvornår{' '}
+                <strong>{yearMode === 'recording' ? 'indspilningen udkom' : 'sangen er fra oprindeligt'}</strong> – tryk
+                på et af <strong>+</strong>-felterne.
+              </>
+            ) : spotifyConnected ? (
+              'Henter indspilningens årstal…'
+            ) : (
+              'Forbindelsen til Spotify er afbrudt. Forbind igen for at hente indspilningens årstal.'
+            )}
           </p>
           <div className="mystery-actions">
             {spotifyConnected && (
@@ -105,6 +137,7 @@ export function MysteryCard({
                 {isPaused ? '▶ Afspil' : '⏸ Pause'}
               </button>
             )}
+            {!yearKnown && !spotifyConnected && connectButton}
             <button
               type="button"
               className={`btn btn-small ${unplayable ? 'btn-primary' : 'btn-secondary'}`}
@@ -138,7 +171,7 @@ export function MysteryCard({
 
           {bidders.length > 0 && (
             <div className="challenge-offer">
-              <p className="challenge-offer-label">Tror du at vide hvornår sangen er fra? Byd ind for én brik:</p>
+              <p className="challenge-offer-label">Tror du at vide hvornår {yearMode === 'recording' ? 'indspilningen' : 'sangen'} er fra? Byd ind for én brik:</p>
               <div className="mystery-actions">
                 {bidders.map((p) => (
                   <button
@@ -204,6 +237,7 @@ export function MysteryCard({
         </div>
 
         <div className="mystery-body">
+          {recordingNote(currentCard) && <p className="mystery-hint">{recordingNote(currentCard)}</p>}
           <p className={lastResult.correct ? 'result-correct' : 'result-wrong'}>
             {lastResult.correct
               ? `✓ ${currentPlayerName} placerede rigtigt!`

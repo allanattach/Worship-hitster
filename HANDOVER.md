@@ -74,7 +74,14 @@ stadig brikken. Vandt ingen kortet, kasseres det ved turskifte.
 **Brikker:** alle starter med 2. Man tjener en ved — ud over årstallet — også at
 kunne sige titel og kunstner. Det er tillidsbaseret; appen tæller bare.
 
-**Årstalsreglen** følger Hitsters egen: året sangen første gang udkom **i sin
+**To slags årstal** (`yearMode`): `original` bruger årstallet i `songs.ts`.
+`recording` bruger året den fundne indspilning udkom. `card.year` er altid det
+årstal der spilles om; ved `recording` flyttes sangens eget år til
+`card.originalYear`. `findRecording` tager den tidligste udgivelse af samme
+optagelse, fordi søgningen ofte rammer et senere opsamlingsalbum. Kortet kan ikke
+placeres før året er hentet, og startkort dateres inden spillet går i gang.
+
+**Årstalsreglen** (`original`) følger Hitsters egen: året sangen første gang udkom **i sin
 oprindelige form** — ikke indspilningen man hører, ikke et cover, og for salmer
 ikke en senere oversættelse. Derfor står "Be Thou My Vision" til ca. 750 (irsk
 originaltekst) og ikke 1912 (engelsk gendigtning).
@@ -94,6 +101,7 @@ src/
     storage.ts             localStorage + migrering af gamle gemte spil
     spotifyAuth.ts         PKCE-login og token-fornyelse
     spotifyApi.ts          Søgning (med fallback-kæde) og afspilning
+    recordingNote.ts       Teksten der skelner indspilning fra oprindelig sang
     songLinks.ts           "Læs om sangen"-links
   hooks/
     useGameState.ts        Spiltilstand + fortryd-historik
@@ -248,6 +256,7 @@ spille sig derhen.
 | `wh_game_state_v1` | Hele spiltilstanden (migreres ved indlæsning) |
 | `wh_results_v1` | Vundne spil, én post pr. spil-id |
 | `wh_min_year_v1` | Valgt ældste årgang |
+| `wh_year_mode_v1` | `original` eller `recording` (se §4) |
 | `wh_genres_v1` | Valgte kategorier (tom liste = alle) |
 | `wh_theme_v1` | Lyst/mørkt tema |
 | `wh_spotify_tokens_v1` | Access/refresh token |

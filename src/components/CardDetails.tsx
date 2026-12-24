@@ -1,4 +1,5 @@
 import { GENRE_LABELS } from '../lib/genres'
+import { recordingNote } from '../lib/recordingNote'
 import { songLinks } from '../lib/songLinks'
 import type { PlacedCard } from '../types'
 
@@ -25,6 +26,7 @@ export function CardDetails({ card, onClose }: CardDetailsProps) {
           {card.artist}
           <span className="card-details-genre">{GENRE_LABELS[card.genre]}</span>
         </span>
+        {recordingNote(card) && <span className="card-details-artist">{recordingNote(card)}</span>}
         <div className="song-links">
           {songLinks(card).map((link) => (
             <a key={link.href} className="song-link" href={link.href} target="_blank" rel="noreferrer">

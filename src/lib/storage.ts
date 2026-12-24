@@ -1,6 +1,6 @@
 import { START_TOKENS } from './gameLogic'
 import { GENRE_OPTIONS } from './genres'
-import type { GameResult, GameState, Genre, SpotifyTokens, Theme } from '../types'
+import type { GameResult, GameState, Genre, SpotifyTokens, Theme, YearMode } from '../types'
 
 const KEYS = {
   game: 'wh_game_state_v1',
@@ -11,6 +11,7 @@ const KEYS = {
   trackCache: 'wh_spotify_track_cache_v1',
   minYear: 'wh_min_year_v1',
   genres: 'wh_genres_v1',
+  yearMode: 'wh_year_mode_v1',
   results: 'wh_results_v1',
 } as const
 
@@ -42,6 +43,7 @@ export function loadGameState(): GameState | null {
     gameId: saved.gameId ?? `legacy-${saved.players?.[0]?.id ?? 'game'}`,
     minYear: saved.minYear ?? 0,
     genres: saved.genres ?? [],
+    yearMode: saved.yearMode ?? 'original',
     pendingPlacement: saved.pendingPlacement ?? null,
     bids: saved.bids ?? [],
     activeBidderId: saved.activeBidderId ?? null,
@@ -71,6 +73,14 @@ export function loadGenres(): Genre[] {
 
 export function saveGenres(genres: Genre[]) {
   write(KEYS.genres, genres)
+}
+
+export function loadYearMode(): YearMode {
+  return read<YearMode>(KEYS.yearMode) === 'recording' ? 'recording' : 'original'
+}
+
+export function saveYearMode(yearMode: YearMode) {
+  write(KEYS.yearMode, yearMode)
 }
 
 /**
@@ -165,6 +175,9 @@ export function clearPkceVerifier() {
 export interface CachedTrack {
   uri: string
   albumImageUrl?: string
+  /** Only looked up when playing by recording year. */
+  recordingYear?: number
+  recordingArtist?: string
 }
 
 type StoredTrackCache = Record<string, CachedTrack | string>

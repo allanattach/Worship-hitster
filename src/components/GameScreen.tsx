@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GameState } from '../types'
-import { eligibleBidders } from '../lib/gameLogic'
-import { findTrack, playTrackUri } from '../lib/spotifyApi'
+import { eligibleBidders, isYearKnown, type TrackMeta } from '../lib/gameLogic'
+import { findRecording, findTrack, playTrackUri } from '../lib/spotifyApi'
 import { CardDetails } from './CardDetails'
 import { MysteryCard } from './MysteryCard'
 import { PlayerSwitcher } from './PlayerSwitcher'
@@ -13,12 +13,13 @@ interface GameScreenProps {
   state: GameState
   onDraw: () => void
   onRedraw: () => void
-  onAttachMeta: (songId: string, meta: { uri?: string; albumImageUrl?: string }) => void
+  onAttachMeta: (songId: string, meta: TrackMeta) => void
   onPlace: (insertIndex: number) => void
   onNext: () => void
   onViewPlayer: (index: number) => void
   onNewGame: () => void
   onRematch: () => void
+  onConnectSpotify: () => void
   standings: { name: string; wins: number }[]
   onUndo: () => void
   canUndo: boolean
@@ -47,6 +48,7 @@ export function GameScreen({
   onViewPlayer,
   onNewGame,
   onRematch,
+  onConnectSpotify,
   standings,
   onUndo,
   canUndo,
@@ -70,11 +72,12 @@ export function GameScreen({
   const isOwnTurn = viewingPlayerIndex === currentPlayerIndex
   const activeBidder = players.find((p) => p.id === state.activeBidderId) ?? null
   const bidders = eligibleBidders(state)
+  const yearKnown = isYearKnown(state)
 
   // While a bid is being placed, the board on screen belongs to the bidder and
   // it is their guess the taps record.
   const isBidderBoard = phase === 'bidPlacing' && activeBidder?.id === viewingPlayer.id
-  const boardInteractive = (isOwnTurn && phase === 'placing') || isBidderBoard
+  const boardInteractive = (isOwnTurn && phase === 'placing' && yearKnown) || isBidderBoard
   const handleGap = isBidderBoard ? onPlaceBid : onPlace
 
   // Face-down markers: the player in turn has a hidden placement from the
@@ -84,6 +87,7 @@ export function GameScreen({
       ? state.pendingPlacement
       : (state.bids.find((b) => b.playerId === viewingPlayer.id)?.insertIndex ?? null)
   const [trackError, setTrackError] = useState<string | null>(null)
+  const [yearError, setYearError] = useState<string | null>(null)
   const [zoom, setZoom] = useState(1)
   const [fit, setFit] = useState(true)
   const [resolvedWidth, setResolvedWidth] = useState(CARD_WIDTH_BASE)
@@ -135,6 +139,30 @@ export function GameScreen({
     }
   }, [currentCard, state.currentCardRevealed, spotifyConnected, spotifyDeviceId, getValidAccessToken, onAttachMeta])
 
+  // Playing by recording year, the card cannot be placed until its year is in.
+  // Kept apart from playback, which needs a ready player and may be cancelled.
+  const undatedCard = phase === 'placing' && !yearKnown ? currentCard : null
+  useEffect(() => {
+    setYearError(null)
+    if (!undatedCard || !spotifyConnected) return
+    let cancelled = false
+    ;(async () => {
+      try {
+        const token = await getValidAccessToken()
+        if (!token || cancelled) return
+        const recording = await findRecording(token, undatedCard)
+        if (cancelled) return
+        if (recording) onAttachMeta(undatedCard.id, recording)
+        else setYearError('Årstallet for indspilningen kunne ikke findes.')
+      } catch {
+        if (!cancelled) setYearError('Årstallet for indspilningen kunne ikke hentes.')
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [undatedCard, spotifyConnected, getValidAccessToken, onAttachMeta])
+
   // A fold-out belongs to one board in one situation; close it when either moves
   // on, so it never describes a card that is no longer under it.
   useEffect(() => {
@@ -157,7 +185,7 @@ export function GameScreen({
     }
   }
 
-  const combinedError = trackError ?? playbackError
+  const combinedError = yearError ?? trackError ?? playbackError
 
   return (
     <div className="game-screen">
@@ -230,6 +258,9 @@ export function GameScreen({
           isPaused={isPaused}
           playbackError={combinedError}
           unplayable={!!combinedError}
+          yearMode={state.yearMode}
+          yearKnown={yearKnown}
+          onConnectSpotify={onConnectSpotify}
           onDraw={handleDraw}
           onTogglePlay={togglePlay}
           onRedraw={handleRedraw}

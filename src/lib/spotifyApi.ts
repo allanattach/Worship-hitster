@@ -4,10 +4,13 @@ import type { Song } from '../types'
 const API_BASE = 'https://api.spotify.com/v1'
 
 interface SpotifyTrack {
+  id: string
   uri: string
   name: string
+  duration_ms: number
+  external_ids?: { isrc?: string }
   artists: { name: string }[]
-  album?: { images?: { url: string; width: number; height: number }[] }
+  album?: { release_date?: string; images?: { url: string; width: number; height: number }[] }
 }
 
 /** Spotify returns images largest-first. Prefer a mid-size one: big enough for
@@ -36,26 +39,107 @@ function buildQueries(song: Song): string[] {
   return [byBoth, `${song.title} ${song.artist}`, byTitle]
 }
 
-async function searchTrack(accessToken: string, query: string): Promise<SpotifyTrack | null> {
-  const url = `${API_BASE}/search?q=${encodeURIComponent(query)}&type=track&limit=1`
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } })
-  if (!res.ok) return null
-  const data = await res.json()
-  return data.tracks?.items?.[0] ?? null
+async function apiGet<T>(accessToken: string, path: string): Promise<T | null> {
+  const res = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${accessToken}` } })
+  return res.ok ? ((await res.json()) as T) : null
 }
 
-export async function findTrack(accessToken: string, song: Song): Promise<CachedTrack | null> {
+/** Null means the request failed, as opposed to an empty list of hits. */
+async function searchTracks(accessToken: string, query: string, limit: number): Promise<SpotifyTrack[] | null> {
+  const path = `/search?q=${encodeURIComponent(query)}&type=track&limit=${limit}`
+  const data = await apiGet<{ tracks?: { items?: SpotifyTrack[] } }>(accessToken, path)
+  return data && (data.tracks?.items ?? []).filter(Boolean)
+}
+
+/** Shares a lookup already under way for a song instead of repeating it, since
+ * playing a card and dating it both need the track. */
+function sharePending<T>(lookUp: (accessToken: string, song: Song) => Promise<T>) {
+  const pending = new Map<string, Promise<T>>()
+  return (accessToken: string, song: Song): Promise<T> => {
+    const existing = pending.get(song.id)
+    if (existing) return existing
+    const lookup = lookUp(accessToken, song).finally(() => pending.delete(song.id))
+    pending.set(song.id, lookup)
+    return lookup
+  }
+}
+
+export const findTrack = sharePending(lookUpTrack)
+
+async function lookUpTrack(accessToken: string, song: Song): Promise<CachedTrack | null> {
   const cached = loadTrackCache()[song.id]
   if (cached) return cached
 
   for (const query of buildQueries(song)) {
-    const track = await searchTrack(accessToken, query)
+    const track = (await searchTracks(accessToken, query, 1))?.[0]
     if (!track) continue
     const entry: CachedTrack = { uri: track.uri, albumImageUrl: pickAlbumImage(track) }
     saveTrackCacheEntry(song.id, entry)
     return entry
   }
   return null
+}
+
+function releaseYear(track: SpotifyTrack): number | null {
+  const year = Number.parseInt(track.album?.release_date ?? '', 10)
+  return year > 1900 ? year : null
+}
+
+function plainTitle(name: string): string {
+  return name
+    .replace(/\s*[-([][^-([]*remaster[^)\]]*[)\]]?/i, '')
+    .trim()
+    .toLowerCase()
+}
+
+/** The same ISRC is the same recording. Reissues sometimes get a new code, so
+ * the same artist, title and length counts too. */
+function isSameRecording(a: SpotifyTrack, b: SpotifyTrack): boolean {
+  const isrc = a.external_ids?.isrc
+  if (isrc && isrc === b.external_ids?.isrc) return true
+  return (
+    a.artists[0]?.name === b.artists[0]?.name &&
+    plainTitle(a.name) === plainTitle(b.name) &&
+    Math.abs(a.duration_ms - b.duration_ms) <= 1500
+  )
+}
+
+/**
+ * The track along with the year its recording came out.
+ *
+ * The album a search happens to hit is often a later compilation with its own
+ * date, so every release of the same recording is considered and the earliest
+ * one counts. Returns null if the year cannot be settled; a failed request is
+ * never cached, as that would fix a wrong year for good.
+ */
+export const findRecording = sharePending(lookUpRecording)
+
+async function lookUpRecording(
+  accessToken: string,
+  song: Song,
+): Promise<(CachedTrack & { recordingYear: number }) | null> {
+  const found = await findTrack(accessToken, song)
+  if (!found) return null
+  if (found.recordingYear !== undefined) return { ...found, recordingYear: found.recordingYear }
+
+  const track = await apiGet<SpotifyTrack>(accessToken, `/tracks/${found.uri.split(':').pop()}`)
+  if (!track) return null
+  const artist = track.artists[0]?.name ?? ''
+  const queries = [`track:${plainTitle(track.name)} artist:${artist}`]
+  if (track.external_ids?.isrc) queries.push(`isrc:${track.external_ids.isrc}`)
+  const results = await Promise.all(queries.map((query) => searchTracks(accessToken, query, 10)))
+
+  const releases = [track]
+  for (const hits of results) {
+    if (!hits) return null
+    releases.push(...hits.filter((hit) => isSameRecording(track, hit)))
+  }
+  const years = releases.map(releaseYear).filter((year) => year !== null)
+  if (years.length === 0) return null
+
+  const entry = { ...found, recordingYear: Math.min(...years), recordingArtist: artist || undefined }
+  saveTrackCacheEntry(song.id, entry)
+  return entry
 }
 
 export async function playTrackUri(accessToken: string, deviceId: string, uri: string): Promise<void> {

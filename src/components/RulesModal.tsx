@@ -54,7 +54,16 @@ export function RulesModal({ onClose }: RulesModalProps) {
           </ol>
           <h3 className="rules-subheading">Hvilket årstal gælder?</h3>
           <p>
-            Som i det almindelige Hitster er årstallet det år sangen <strong>første gang udkom i sin oprindelige
+            I vælger selv, når spillet startes. Med <strong>Den oprindelige sang</strong> gælder det år, sangen selv
+            er fra. Med <strong>Indspilningen I hører</strong> gælder det år, den indspilning udkom – så kan en salme
+            fra 1700-tallet godt høre til i 2010. Begge årstal vises, når kortet vendes.
+          </p>
+          <p>
+            Indspilningens år hentes fra Spotify, som bruger den tidligste udgivelse, der kan findes. For ældre
+            indspilninger kender Spotify nogle gange kun en genudgivelse, og så kan året være for sent.
+          </p>
+          <p>
+            Spiller I om den oprindelige sang, er årstallet det år sangen <strong>første gang udkom i sin oprindelige
             form</strong> – ikke året for den indspilning I hører, og ikke et cover.
           </p>
           <p>
@@ -69,7 +78,7 @@ export function RulesModal({ onClose }: RulesModalProps) {
             gospel sammen. Julesalmerne ligger under Jul og ikke under Salmer.
           </p>
           <p>
-            Vil I helst spille om nyere musik, kan I sætte en <strong>ældste årgang</strong> når spillet startes –
+            Spiller I om den oprindelige sang og helst vil have nyere musik, kan I sætte en <strong>ældste årgang</strong> når spillet startes –
             så er alt ældre end det årstal helt ude af bunken. Valget huskes til næste spil.
           </p>
           <h3 className="rules-subheading">Brikker</h3>

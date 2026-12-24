@@ -1,5 +1,13 @@
 import { SONGS } from '../data/songs'
-import type { GameState, Genre, PlacedCard, Player, ResolvedBid, Song } from '../types'
+import type { GameState, Genre, PlacedCard, Player, ResolvedBid, Song, YearMode } from '../types'
+
+/** What a Spotify lookup can add to the drawn card. */
+export interface TrackMeta {
+  uri?: string
+  albumImageUrl?: string
+  recordingYear?: number
+  recordingArtist?: string
+}
 
 export const TARGET_CARDS = 10
 export const START_TOKENS = 2
@@ -41,6 +49,7 @@ export function createInitialGameState(
   playerNames: string[],
   minYear: number = ALL_YEARS,
   genres: Genre[] = [],
+  yearMode: YearMode = 'original',
 ): GameState {
   const players: Player[] = playerNames.map((name, index) => ({
     id: makePlayerId(name, index),
@@ -49,7 +58,7 @@ export function createInitialGameState(
     tokens: START_TOKENS,
   }))
 
-  const deck = shuffle(availableSongs(minYear, genres))
+  const deck = shuffle(availableSongs(yearMode === 'recording' ? ALL_YEARS : minYear, genres))
   // Give each player one free starter card to seed their timeline.
   const startCards: PlacedCard[] = []
   for (let i = 0; i < players.length; i++) {
@@ -75,6 +84,7 @@ export function createInitialGameState(
     targetCards: TARGET_CARDS,
     minYear,
     genres,
+    yearMode,
     pendingPlacement: null,
     bids: [],
     activeBidderId: null,
@@ -100,20 +110,65 @@ export function drawNextCard(state: GameState): GameState {
   }
 }
 
+/** Swaps in the recording's year as the one that counts, keeping the song's own. */
+export function withRecordingYear(card: PlacedCard, year: number, artist?: string): PlacedCard {
+  return { ...card, originalYear: card.originalYear ?? card.year, year, recordingArtist: artist }
+}
+
+/** False while the year that counts is still being fetched from Spotify. */
+export function isYearKnown(state: GameState): boolean {
+  return state.yearMode === 'original' || state.currentCard?.originalYear !== undefined
+}
+
+/** Lookups in a row that may fail before starting a game is given up. */
+const MAX_FAILED_STARTERS = 6
+
+/**
+ * Gives every starter card its recording year before the game begins, since
+ * those cards lie face up from the first turn. A song without a usable
+ * recording is replaced by the next one in the deck.
+ */
+export async function resolveStarterCards(
+  state: GameState,
+  resolve: (song: Song) => Promise<PlacedCard | null>,
+): Promise<GameState> {
+  const deck = [...state.deck]
+  const players: Player[] = []
+  let failed = 0
+  for (const player of state.players) {
+    let song: Song | undefined = player.board[0]
+    let card: PlacedCard | null = null
+    while (song && !card) {
+      card = await resolve(song)
+      if (card) break
+      failed += 1
+      if (failed >= MAX_FAILED_STARTERS) break
+      song = deck.pop()
+    }
+    if (!card) throw new Error('Kunne ikke hente årstal fra Spotify. Prøv igen om lidt.')
+    players.push({ ...player, board: [card] })
+  }
+  return { ...state, deck, players }
+}
+
 /** Records the Spotify lookup on the drawn card so the cover art follows it
  * onto the board and into saved state. */
 export function attachTrackMeta(
   state: GameState,
   songId: string,
-  meta: { uri?: string; albumImageUrl?: string },
+  meta: TrackMeta,
 ): GameState {
   if (!state.currentCard || state.currentCard.id !== songId) return state
+  const card =
+    state.yearMode === 'recording' && meta.recordingYear !== undefined
+      ? withRecordingYear(state.currentCard, meta.recordingYear, meta.recordingArtist)
+      : state.currentCard
   return {
     ...state,
     currentCard: {
-      ...state.currentCard,
-      spotifyUri: meta.uri ?? state.currentCard.spotifyUri,
-      albumImageUrl: meta.albumImageUrl ?? state.currentCard.albumImageUrl,
+      ...card,
+      spotifyUri: meta.uri ?? card.spotifyUri,
+      albumImageUrl: meta.albumImageUrl ?? card.albumImageUrl,
     },
   }
 }
@@ -144,7 +199,7 @@ export function validatePlacement(board: PlacedCard[], insertIndex: number, song
 /** Records where the player in turn put the card, without revealing anything.
  * The card stays face down so the others can bid blind. */
 export function commitPlacement(state: GameState, insertIndex: number): GameState {
-  if (state.phase !== 'placing' || !state.currentCard) return state
+  if (state.phase !== 'placing' || !state.currentCard || !isYearKnown(state)) return state
   return { ...state, pendingPlacement: insertIndex, phase: 'bidding' }
 }
 
