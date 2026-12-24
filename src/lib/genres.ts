@@ -8,6 +8,7 @@ export const GENRE_LABELS: Record<Genre, string> = {
   rock: 'Rock',
   pop: 'Pop',
   christmas: 'Jul',
+  'christmas-hits': 'Julehit',
 }
 
 /** Display order in the category picker, with plural names where Danish has them. */
@@ -19,6 +20,7 @@ export const GENRE_OPTIONS: { genre: Genre; label: string }[] = [
   { genre: 'rock', label: 'Rock' },
   { genre: 'pop', label: 'Pop' },
   { genre: 'christmas', label: 'Jul' },
+  { genre: 'christmas-hits', label: 'Julehits' },
 ]
 
 /** Adds or removes a category. An empty list means "all", so choosing every

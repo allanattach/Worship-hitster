@@ -76,6 +76,8 @@ export function RulesModal({ onClose }: RulesModalProps) {
           <p>
             Når spillet startes, kan I også vælge <strong>kategorier</strong> – fx kun julesange, eller salmer og
             gospel sammen. Julesalmerne ligger under Jul og ikke under Salmer.
+            <strong>Julehits</strong> er de originale udgaver af julehits, der har været i top 10 på den danske eller
+            engelske hitliste.
           </p>
           <p>
             Spiller I om den oprindelige sang og helst vil have nyere musik, kan I sætte en <strong>ældste årgang</strong> når spillet startes –

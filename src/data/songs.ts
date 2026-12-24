@@ -2,7 +2,8 @@ import type { Song } from '../types'
 
 /**
  * Curated pool of Christian songs across eras and genres: hymns, gospel,
- * CCM, modern worship, Christian rock and pop, and Christmas songs.
+ * CCM, modern worship, Christian rock and pop, and Christmas songs. The one
+ * category that is not Christian is `christmas-hits`: Christmas chart hits.
  *
  * The year follows Hitster's own rule: the year the song was first released or
  * performed in public *in its original form*. So it is never the year of the
@@ -13,6 +14,9 @@ import type { Song } from '../types'
  *
  * `traditional: true` marks songs credited to their author rather than to a
  * recording artist, so Spotify gets searched by title alone — see findTrack.
+ *
+ * `christmas-hits` only holds originals, never covers, that reached the top 10
+ * of the UK or Danish singles chart in any year, not just the year they came out.
  */
 export const SONGS: Song[] = [
   // ---------- Hymns and traditional (year = the original text) ----------
@@ -312,7 +316,6 @@ export const SONGS: Song[] = [
   { id: 'nu-taendes-tusind-julelys', title: 'Nu tændes tusind julelys', artist: 'Emmy Köhler', year: 1898, genre: 'christmas', traditional: true, danish: true },
   { id: 'sweet-little-jesus-boy', title: 'Sweet Little Jesus Boy', artist: 'Robert MacGimsey', year: 1934, genre: 'christmas', traditional: true },
   { id: 'little-drummer-boy', title: 'The Little Drummer Boy', artist: 'Katherine K. Davis', year: 1941, genre: 'christmas', traditional: true },
-  { id: 'marys-boy-child', title: "Mary's Boy Child", artist: 'Harry Belafonte', year: 1956, genre: 'christmas' },
   { id: 'do-you-hear-what-i-hear', title: 'Do You Hear What I Hear?', artist: 'Noël Regney & Gloria Shayne', year: 1962, genre: 'christmas', traditional: true },
   { id: 'tennessee-christmas', title: 'Tennessee Christmas', artist: 'Amy Grant', year: 1983, genre: 'christmas' },
   { id: 'emmanuel-amy-grant', title: 'Emmanuel', artist: 'Amy Grant', year: 1983, genre: 'christmas' },
@@ -338,6 +341,48 @@ export const SONGS: Song[] = [
   { id: 'seasons', title: 'Seasons', artist: 'Hillsong Worship', year: 2017, genre: 'christmas' },
   { id: 'prince-of-heaven', title: 'Prince of Heaven', artist: 'Hillsong Worship', year: 2017, genre: 'christmas' },
   { id: 'somewhere-in-your-silent-night', title: 'Somewhere in Your Silent Night', artist: 'Casting Crowns', year: 2017, genre: 'christmas' },
+
+  // ---------- Christmas hits (original recordings that reached the UK or Danish top 10) ----------
+  { id: 'white-christmas', title: 'White Christmas', artist: 'Bing Crosby', year: 1942, genre: 'christmas-hits' },
+  { id: 'mommy-kissing-santa', title: 'I Saw Mommy Kissing Santa Claus', artist: 'Jimmy Boyd', year: 1952, genre: 'christmas-hits' },
+  { id: 'marys-boy-child', title: "Mary's Boy Child", artist: 'Harry Belafonte', year: 1956, genre: 'christmas-hits' },
+  { id: 'jingle-bell-rock', title: 'Jingle Bell Rock', artist: 'Bobby Helms', year: 1957, genre: 'christmas-hits' },
+  { id: 'rockin-around', title: "Rockin' Around the Christmas Tree", artist: 'Brenda Lee', year: 1958, genre: 'christmas-hits' },
+  { id: 'lonely-pup', title: 'Lonely Pup (In a Christmas Shop)', artist: 'Adam Faith', year: 1960, genre: 'christmas-hits' },
+  { id: 'most-wonderful-time', title: "It's the Most Wonderful Time of the Year", artist: 'Andy Williams', year: 1963, genre: 'christmas-hits' },
+  { id: 'happy-xmas', title: 'Happy Xmas (War Is Over)', artist: 'John Lennon', year: 1971, genre: 'christmas-hits' },
+  { id: 'merry-xmas-everybody', title: 'Merry Xmas Everybody', artist: 'Slade', year: 1973, genre: 'christmas-hits' },
+  { id: 'wish-christmas-everyday', title: 'I Wish It Could Be Christmas Everyday', artist: 'Wizzard', year: 1973, genre: 'christmas-hits' },
+  { id: 'step-into-christmas', title: 'Step into Christmas', artist: 'Elton John', year: 1973, genre: 'christmas-hits' },
+  { id: 'lonely-this-christmas', title: 'Lonely This Christmas', artist: 'Mud', year: 1974, genre: 'christmas-hits' },
+  { id: 'wombling-merry-christmas', title: 'Wombling Merry Christmas', artist: 'The Wombles', year: 1974, genre: 'christmas-hits' },
+  { id: 'father-christmas', title: 'I Believe in Father Christmas', artist: 'Greg Lake', year: 1975, genre: 'christmas-hits' },
+  { id: 'cold-cold-christmas', title: "It's Gonna Be a Cold Cold Christmas", artist: 'Dana', year: 1975, genre: 'christmas-hits' },
+  { id: 'wonderful-christmastime', title: 'Wonderful Christmastime', artist: 'Paul McCartney', year: 1979, genre: 'christmas-hits' },
+  { id: 'stop-the-cavalry', title: 'Stop the Cavalry', artist: 'Jona Lewie', year: 1980, genre: 'christmas-hits' },
+  { id: 'last-christmas', title: 'Last Christmas', artist: 'Wham!', year: 1984, genre: 'christmas-hits' },
+  { id: 'do-they-know', title: "Do They Know It's Christmas?", artist: 'Band Aid', year: 1984, genre: 'christmas-hits' },
+  { id: 'merry-christmas-everyone', title: 'Merry Christmas Everyone', artist: "Shakin' Stevens", year: 1985, genre: 'christmas-hits' },
+  { id: 'driving-home', title: 'Driving Home for Christmas', artist: 'Chris Rea', year: 1986, genre: 'christmas-hits' },
+  { id: 'fairytale-of-new-york', title: 'Fairytale of New York', artist: 'The Pogues', year: 1987, genre: 'christmas-hits' },
+  { id: 'jul-det-cool', title: "Jul det' cool", artist: 'MC Einar', year: 1988, genre: 'christmas-hits', danish: true },
+  { id: 'saviours-day', title: "Saviour's Day", artist: 'Cliff Richard', year: 1990, genre: 'christmas-hits' },
+  { id: 'all-i-want-for-christmas', title: 'All I Want for Christmas Is You', artist: 'Mariah Carey', year: 1994, genre: 'christmas-hits' },
+  { id: 'stay-another-day', title: 'Stay Another Day', artist: 'East 17', year: 1994, genre: 'christmas-hits' },
+  { id: 'dont-let-the-bells-end', title: "Christmas Time (Don't Let the Bells End)", artist: 'The Darkness', year: 2003, genre: 'christmas-hits' },
+  { id: 'mistletoe', title: 'Mistletoe', artist: 'Justin Bieber', year: 2011, genre: 'christmas-hits' },
+  { id: 'stjerneregn-af-sne', title: 'I en stjerneregn af sne', artist: 'Mads Langer', year: 2013, genre: 'christmas-hits', danish: true },
+  { id: 'one-more-sleep', title: 'One More Sleep', artist: 'Leona Lewis', year: 2013, genre: 'christmas-hits' },
+  { id: 'underneath-the-tree', title: 'Underneath the Tree', artist: 'Kelly Clarkson', year: 2013, genre: 'christmas-hits' },
+  { id: 'santa-tell-me', title: 'Santa Tell Me', artist: 'Ariana Grande', year: 2014, genre: 'christmas-hits' },
+  { id: 'noget-i-december', title: "Der' noget i december", artist: 'Rasmus Seebach', year: 2015, genre: 'christmas-hits', danish: true },
+  { id: 'lille-store-verden', title: 'Lille store verden', artist: 'Rasmus Seebach', year: 2015, genre: 'christmas-hits', danish: true },
+  { id: 'tinka', title: 'Tinka', artist: 'Burhan G & Frida Brygmann', year: 2017, genre: 'christmas-hits', danish: true },
+  { id: 'kongespil', title: 'Kongespil', artist: 'Hjalmer', year: 2019, genre: 'christmas-hits', danish: true },
+  { id: 'merry-christmas-sheeran', title: 'Merry Christmas', artist: 'Ed Sheeran & Elton John', year: 2021, genre: 'christmas-hits' },
+  { id: 'julehjertets-hemmelighed', title: 'Julehjertets hemmelighed', artist: 'Malte Ebert', year: 2022, genre: 'christmas-hits', danish: true },
+  { id: 'valdes-jul', title: 'Valdes jul', artist: 'Christopher', year: 2023, genre: 'christmas-hits', danish: true },
+  { id: 'xmas-kylie', title: 'XMAS', artist: 'Kylie Minogue', year: 2025, genre: 'christmas-hits' },
 ]
 
 export function getSongById(id: string): Song | undefined {

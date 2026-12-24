@@ -1,4 +1,4 @@
-export type Genre = 'hymn' | 'gospel' | 'ccm' | 'worship' | 'rock' | 'pop' | 'christmas'
+export type Genre = 'hymn' | 'gospel' | 'ccm' | 'worship' | 'rock' | 'pop' | 'christmas' | 'christmas-hits'
 
 export interface Song {
   id: string
